@@ -2,10 +2,13 @@ package com.sprint.mission.discodeit;
 
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
+import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.service.ChannelService;
+import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.service.UserService;
 import com.sprint.mission.discodeit.service.jcf.JCFChannelService;
+import com.sprint.mission.discodeit.service.jcf.JCFMessageService;
 import com.sprint.mission.discodeit.service.jcf.JCFUserService;
 
 public class JavaApplication {
@@ -22,7 +25,7 @@ public class JavaApplication {
         System.out.println(foundUser.getEmail());
         System.out.println(woody.getId().equals(foundUser.getId()));
 
-        userService.create("buzz", "buzz@codeit.com", "buzz1234");
+        User buzz = userService.create("buzz", "buzz@codeit.com", "buzz1234");
 
         System.out.println("전체 사용자 수: " + userService.findAll().size());
 
@@ -42,13 +45,9 @@ public class JavaApplication {
 
         ChannelService channelService = new JCFChannelService();
 
-        Channel notice = channelService.create(
-                ChannelType.PUBLIC, "공지", "공지 채널입니다."
-        );
+        Channel notice = channelService.create(ChannelType.PUBLIC, "공지", "공지 채널입니다.");
 
-        Channel memo = channelService.create(
-                ChannelType.PRIVATE, "메모", "비공개 채널입니다."
-        );
+        Channel memo = channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
 
         Channel foundChannel = channelService.find(notice.getId());
 
@@ -70,6 +69,36 @@ public class JavaApplication {
 
         try {
             channelService.find(notice.getId());
+        } catch (IllegalArgumentException e) {
+            System.out.println("삭제 확인: " + e.getMessage());
+        }
+
+        MessageService messageService = new JCFMessageService();
+
+        Message hello = messageService.create("Rice 투 美츄.", memo.getId(), buzz.getId());
+
+        Message foundMessage = messageService.find(hello.getId());
+
+        System.out.println(foundMessage.getId());
+        System.out.println(foundMessage.getContent());
+        System.out.println(hello.getId().equals(foundMessage.getId()));
+        System.out.println(memo.getId().equals(foundMessage.getChannelId()));
+        System.out.println(buzz.getId().equals(foundMessage.getAuthorId()));
+
+        messageService.create("Nice to meet you.", memo.getId(), buzz.getId());
+
+        System.out.println("전체 메시지 수: " + messageService.findAll().size());
+
+        messageService.update(hello.getId(), "반갑습니다.");
+
+        System.out.println("수정 후 메시지: " + messageService.find(hello.getId()).getContent());
+
+        messageService.delete(hello.getId());
+
+        System.out.println("삭제 후 메시지 수: " + messageService.findAll().size());
+
+        try {
+            messageService.find(hello.getId());
         } catch (IllegalArgumentException e) {
             System.out.println("삭제 확인: " + e.getMessage());
         }
