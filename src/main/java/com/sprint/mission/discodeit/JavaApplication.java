@@ -7,6 +7,8 @@ import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.service.UserService;
+import com.sprint.mission.discodeit.service.file.FileChannelService;
+import com.sprint.mission.discodeit.service.file.FileMessageService;
 import com.sprint.mission.discodeit.service.file.FileUserService;
 import com.sprint.mission.discodeit.service.jcf.JCFChannelService;
 import com.sprint.mission.discodeit.service.jcf.JCFMessageService;
@@ -105,6 +107,8 @@ public class JavaApplication {
         }
 
         fileUserServiceTest();
+        fileChannelServiceTest();
+        fileMessageServiceTest();
     }
 
     private static void fileUserServiceTest() {
@@ -146,5 +150,93 @@ public class JavaApplication {
         } catch (IllegalArgumentException e) {
             System.out.println("삭제 확인: " + e.getMessage());
         }
+    }
+
+    private static void fileChannelServiceTest() {
+        ChannelService channelService = new FileChannelService();
+
+        System.out.printf("\n--- FileChannelService Test ---\n");
+
+        int beforeCount = channelService.findAll().size();
+
+        // 생성
+        Channel channel = channelService.create(ChannelType.PUBLIC, "공지", "공지 채널입니다.");
+
+        // 단건 조회
+        Channel foundChannel = channelService.find(channel.getId());
+
+        System.out.println("조회된 채널 이름: " + foundChannel.getName());
+        System.out.println("채널 타입: " + foundChannel.getType());
+        System.out.println("UUID 일치: " + channel.getId().equals(foundChannel.getId()));
+
+        // 전체 조회
+        System.out.println("등록 전 채널 수: " + beforeCount);
+        System.out.println("등록 후 채널 수: " + channelService.findAll().size());
+
+        // 수정
+        channelService.update(channel.getId(), "장기자랑", "장기자랑 채널입니다.");
+
+        System.out.println("수정 후 채널 이름: " + channelService.find(channel.getId()).getName());
+
+        // 삭제
+        channelService.delete(channel.getId());
+
+        System.out.println("삭제 후 채널 수: " + channelService.findAll().size());
+
+        try {
+            channelService.find(channel.getId());
+        } catch (IllegalArgumentException e) {
+            System.out.println("삭제 확인: " + e.getMessage());
+        }
+    }
+
+    private static void fileMessageServiceTest() {
+        UserService userService = new FileUserService();
+        ChannelService channelService = new FileChannelService();
+        MessageService messageService = new FileMessageService();
+
+        System.out.printf("\n--- FileMessageService Test ---\n");
+
+        // 메시지 테스트에 필요한 사용자와 채널 생성
+        User buzz = userService.create("buzz", "buzz@codeit.com", "buzz1234");
+
+        Channel memo = channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
+
+        int beforeCount = messageService.findAll().size();
+
+        // 생성
+        Message message = messageService.create("Rice 투 美츄.", memo.getId(), buzz.getId());
+
+        // 단건 조회
+        Message foundMessage = messageService.find(message.getId());
+
+        System.out.println("조회된 메시지: " + foundMessage.getContent());
+        System.out.println("UUID 일치: " + message.getId().equals(foundMessage.getId()));
+        System.out.println("채널 ID 일치: " + memo.getId().equals(foundMessage.getChannelId()));
+        System.out.println("작성자 ID 일치: " + buzz.getId().equals(foundMessage.getAuthorId()));
+
+        // 전체 조회
+        System.out.println("등록 전 메시지 수: " + beforeCount);
+        System.out.println("등록 후 메시지 수: " + messageService.findAll().size());
+
+        // 수정
+        messageService.update(message.getId(), "반갑습니다.");
+
+        System.out.println("수정 후 메시지: " + messageService.find(message.getId()).getContent());
+
+        // 삭제
+        messageService.delete(message.getId());
+
+        System.out.println("삭제 후 메시지 수: " + messageService.findAll().size());
+
+        try {
+            messageService.find(message.getId());
+        } catch (IllegalArgumentException e) {
+            System.out.println("삭제 확인: " + e.getMessage());
+        }
+
+        // 테스트용 채널 및 사용자 정리
+        channelService.delete(memo.getId());
+        userService.delete(buzz.getId());
     }
 }
