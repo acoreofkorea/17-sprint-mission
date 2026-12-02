@@ -4,6 +4,15 @@ import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
 import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.entity.User;
+import com.sprint.mission.discodeit.repository.ChannelRepository;
+import com.sprint.mission.discodeit.repository.MessageRepository;
+import com.sprint.mission.discodeit.repository.UserRepository;
+import com.sprint.mission.discodeit.repository.file.FileChannelRepository;
+import com.sprint.mission.discodeit.repository.file.FileMessageRepository;
+import com.sprint.mission.discodeit.repository.file.FileUserRepository;
+import com.sprint.mission.discodeit.repository.jcf.JCFChannelRepository;
+import com.sprint.mission.discodeit.repository.jcf.JCFMessageRepository;
+import com.sprint.mission.discodeit.repository.jcf.JCFUserRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.service.UserService;
@@ -109,6 +118,14 @@ public class JavaApplication {
         fileUserServiceTest();
         fileChannelServiceTest();
         fileMessageServiceTest();
+
+        System.out.printf("\n--- JCFRepository Test ---\n");
+
+        repositoryTest(new JCFUserRepository(), new JCFChannelRepository(), new JCFMessageRepository());
+
+        System.out.printf("\n--- FileRepository Test ---\n");
+
+        repositoryTest(new FileUserRepository(), new FileChannelRepository(), new FileMessageRepository());
     }
 
     private static void fileUserServiceTest() {
@@ -238,5 +255,54 @@ public class JavaApplication {
         // 테스트용 채널 및 사용자 정리
         channelService.delete(memo.getId());
         userService.delete(buzz.getId());
+    }
+
+    private static void repositoryTest(UserRepository userRepository, ChannelRepository channelRepository, MessageRepository messageRepository) {
+        // 저장
+        User user = new User("test", "test@codeit.com", "test1234");
+        Channel channel = new Channel(ChannelType.PUBLIC, "테스트", "테스트 채널");
+        Message message = new Message("안녕하세요", channel.getId(), user.getId());
+
+        userRepository.save(user);
+        channelRepository.save(channel);
+        messageRepository.save(message);
+
+        // 단건 조회
+        System.out.println("User 조회: " + userRepository.findById(user.getId()).isPresent());
+        System.out.println("Channel 조회: " + channelRepository.findById(channel.getId()).isPresent());
+        System.out.println("Message 조회: " + messageRepository.findById(message.getId()).isPresent());
+
+        // 전체 조회
+        System.out.println("전체 사용자 수: " + userRepository.findAll().size());
+        System.out.println("전체 채널 수: " + channelRepository.findAll().size());
+        System.out.println("전체 메시지 수: " + messageRepository.findAll().size());
+
+        // 수정 후 저장
+        user.update("test2", "test@codeit.com", "test1234");
+        channel.update("수정 채널", "수정 설명");
+        message.update("수정 메시지");
+
+        userRepository.save(user);
+        channelRepository.save(channel);
+        messageRepository.save(message);
+
+        System.out.println("수정된 사용자: " + userRepository.findById(user.getId()).orElseThrow().getUsername());
+        System.out.println("수정된 채널: " + channelRepository.findById(channel.getId()).orElseThrow().getName());
+        System.out.println("수정된 메시지: " + messageRepository.findById(message.getId()).orElseThrow().getContent());
+
+        // 존재 여부 확인
+        System.out.println("User 존재: " + userRepository.existsById(user.getId()));
+        System.out.println("Channel 존재: " + channelRepository.existsById(channel.getId()));
+        System.out.println("Message 존재: " + messageRepository.existsById(message.getId()));
+
+        // 삭제
+        messageRepository.deleteById(message.getId());
+        channelRepository.deleteById(channel.getId());
+        userRepository.deleteById(user.getId());
+
+        // 삭제 확인
+        System.out.println("User 삭제 확인: " + !userRepository.existsById(user.getId()));
+        System.out.println("Channel 삭제 확인: " + !channelRepository.existsById(channel.getId()));
+        System.out.println("Message 삭제 확인: " + !messageRepository.existsById(message.getId()));
     }
 }
