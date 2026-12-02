@@ -47,7 +47,12 @@ public class FileUserService implements UserService {
 
     @Override
     public User find(UUID userId) {
-        return null;
+        User user = load().get(userId);
+
+        if (user == null) {
+            throw new IllegalArgumentException("사용자를 찾을 수 없습니다. id=" + userId);
+        }
+        return user;
     }
 
     @Override
@@ -57,11 +62,26 @@ public class FileUserService implements UserService {
 
     @Override
     public User update(UUID userId, String username, String email, String password) {
-        return null;
+        Map<UUID, User> data = load();
+        User user = data.get(userId);
+
+        if (user == null) {
+            throw new IllegalArgumentException("사용자를 찾을 수 없습니다. id=" + userId);
+        }
+
+        user.update(username, email, password);
+        save(data);
+        return user;
     }
 
     @Override
     public void delete(UUID userId) {
+        Map<UUID, User> data = load();
 
+        if (data.remove(userId) == null) {
+            throw new IllegalArgumentException("사용자를 찾을 수 없습니다. id=" + userId);
+        }
+
+        save(data);
     }
 }

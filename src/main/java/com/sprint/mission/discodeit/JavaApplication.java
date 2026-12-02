@@ -110,15 +110,41 @@ public class JavaApplication {
     private static void fileUserServiceTest() {
         UserService userService = new FileUserService();
 
-//        User user = userService.create("woody", "woody@codeit.com", "woody1234");
+        System.out.printf("\n--- FileUserService Test ---\n");
 
-//        System.out.println("생성된 사용자 ID: " + user.getId());
+        int beforeCount = userService.findAll().size();
 
-        System.out.println("전체 사용자 수: " + userService.findAll().size());
+        // 1. 등록
+        User woody = userService.create("woody", "woody@codeit.com", "woody1234");
 
-        for (User savedUser : userService.findAll()) {
-            System.out.println("저장된 사용자 ID: " + savedUser.getId());
-            System.out.println("저장된 사용자 이름: " + savedUser.getUsername());
+        System.out.println("생성된 사용자 ID: " + woody.getId());
+
+        // 2. 단건 조회
+        User foundUser = userService.find(woody.getId());
+
+        System.out.println("조회된 사용자 이름: " + foundUser.getUsername());
+        System.out.println("UUID 일치: " + woody.getId().equals(foundUser.getId()));
+
+        // 3. 전체 조회
+        System.out.println("등록 전 사용자 수: " + beforeCount);
+        System.out.println("등록 후 사용자 수: " + userService.findAll().size());
+
+        // 4. 수정
+        userService.update(woody.getId(), "woody2", "woody@codeit.com", "newpass");
+
+        // 5. 수정된 데이터 조회
+        System.out.println("수정 후 이름: " + userService.find(woody.getId()).getUsername());
+
+        // 6. 삭제
+        userService.delete(woody.getId());
+
+        System.out.println("삭제 후 사용자 수: " + userService.findAll().size());
+
+        // 7. 삭제 여부 확인
+        try {
+            userService.find(woody.getId());
+        } catch (IllegalArgumentException e) {
+            System.out.println("삭제 확인: " + e.getMessage());
         }
     }
 }
