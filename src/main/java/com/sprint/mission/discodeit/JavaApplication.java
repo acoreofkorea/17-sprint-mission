@@ -7,6 +7,7 @@ import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.service.UserService;
+import com.sprint.mission.discodeit.service.file.FileUserService;
 import com.sprint.mission.discodeit.service.jcf.JCFChannelService;
 import com.sprint.mission.discodeit.service.jcf.JCFMessageService;
 import com.sprint.mission.discodeit.service.jcf.JCFUserService;
@@ -101,6 +102,23 @@ public class JavaApplication {
             messageService.find(hello.getId());
         } catch (IllegalArgumentException e) {
             System.out.println("삭제 확인: " + e.getMessage());
+        }
+
+        fileUserServiceTest();
+    }
+
+    private static void fileUserServiceTest() {
+        UserService userService = new FileUserService();
+
+//        User user = userService.create("woody", "woody@codeit.com", "woody1234");
+
+//        System.out.println("생성된 사용자 ID: " + user.getId());
+
+        System.out.println("전체 사용자 수: " + userService.findAll().size());
+
+        for (User savedUser : userService.findAll()) {
+            System.out.println("저장된 사용자 ID: " + savedUser.getId());
+            System.out.println("저장된 사용자 이름: " + savedUser.getUsername());
         }
     }
 }
