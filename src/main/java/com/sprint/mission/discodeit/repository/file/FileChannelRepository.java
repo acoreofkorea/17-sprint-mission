@@ -1,7 +1,11 @@
 package com.sprint.mission.discodeit.repository.file;
 
+import com.sprint.mission.discodeit.config.RepositoryProperties;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Repository;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -11,23 +15,32 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
+@RequiredArgsConstructor
+@ConditionalOnProperty(
+        prefix = "discodeit.repository",
+        name = "type",
+        havingValue = "file"
+)
 public class FileChannelRepository implements ChannelRepository {
-    private final Path DIRECTORY;
-    private final String EXTENSION = ".ser";
 
-    public FileChannelRepository() {
-        this.DIRECTORY = Paths.get(System.getProperty("user.dir"), "file-data-map", Channel.class.getSimpleName());
-        if (Files.notExists(DIRECTORY)) {
-            try {
-                Files.createDirectories(DIRECTORY);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+    private static final String EXTENSION = ".ser";
+    private final RepositoryProperties repositoryProperties;
+
+    private Path directory() {
+        Path path = Paths.get(
+                repositoryProperties.getFileDirectory()
+        ).resolve(Channel.class.getSimpleName());
+
+        try {
+            return Files.createDirectories(path);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
     private Path resolvePath(UUID id) {
-        return DIRECTORY.resolve(id + EXTENSION);
+        return directory().resolve(id + EXTENSION);
     }
 
     @Override
@@ -64,7 +77,7 @@ public class FileChannelRepository implements ChannelRepository {
     @Override
     public List<Channel> findAll() {
         try {
-            return Files.list(DIRECTORY)
+            return Files.list(directory())
                     .filter(path -> path.toString().endsWith(EXTENSION))
                     .map(path -> {
                         try (

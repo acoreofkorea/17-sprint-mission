@@ -45,3 +45,5 @@ bin/
 
 ### File Service Data ###
 file-data/
+file-data-map/
+.discodeit/

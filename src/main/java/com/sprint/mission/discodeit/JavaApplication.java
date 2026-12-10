@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit;
 
+import com.sprint.mission.discodeit.config.RepositoryProperties;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
 import com.sprint.mission.discodeit.entity.Message;
@@ -34,10 +35,11 @@ public class JavaApplication {
     }
 
     public static void main(String[] args) {
-        // 레포지토리 초기화
-        UserRepository userRepository = new FileUserRepository();
-        ChannelRepository channelRepository = new FileChannelRepository();
-        MessageRepository messageRepository = new FileMessageRepository();
+// 레포지토리 초기화
+        RepositoryProperties properties = new RepositoryProperties();
+        UserRepository userRepository = new FileUserRepository(properties);
+        ChannelRepository channelRepository = new FileChannelRepository(properties);
+        MessageRepository messageRepository = new FileMessageRepository(properties);
 
         // 서비스 초기화
         UserService userService = new BasicUserService(userRepository);
@@ -47,6 +49,7 @@ public class JavaApplication {
         // 셋업
         User user = setupUser(userService);
         Channel channel = setupChannel(channelService);
+
         // 테스트
         messageCreateTest(messageService, channel, user);
     }
