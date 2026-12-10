@@ -16,4 +16,6 @@ public interface BinaryContentRepository {
     boolean existsById(UUID id);
 
     void deleteById(UUID id);
+
+    List<BinaryContent> findAllByIdIn(List<UUID> ids);
 }
