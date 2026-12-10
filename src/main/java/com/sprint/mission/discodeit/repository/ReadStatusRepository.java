@@ -16,4 +16,10 @@ public interface ReadStatusRepository {
     boolean existsById(UUID id);
 
     void deleteById(UUID id);
+
+    List<ReadStatus> findAllByChannelId(UUID channelId);
+
+    List<ReadStatus> findAllByUserId(UUID userId);
+
+    void deleteAllByChannelId(UUID channelId);
 }
