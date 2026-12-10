@@ -10,342 +10,44 @@ import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.repository.file.FileChannelRepository;
 import com.sprint.mission.discodeit.repository.file.FileMessageRepository;
 import com.sprint.mission.discodeit.repository.file.FileUserRepository;
-import com.sprint.mission.discodeit.repository.jcf.JCFChannelRepository;
-import com.sprint.mission.discodeit.repository.jcf.JCFMessageRepository;
-import com.sprint.mission.discodeit.repository.jcf.JCFUserRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.service.UserService;
-import com.sprint.mission.discodeit.service.file.FileChannelService;
-import com.sprint.mission.discodeit.service.file.FileMessageService;
-import com.sprint.mission.discodeit.service.file.FileUserService;
-import com.sprint.mission.discodeit.service.jcf.JCFChannelService;
-import com.sprint.mission.discodeit.service.jcf.JCFMessageService;
-import com.sprint.mission.discodeit.service.jcf.JCFUserService;
-
-import java.util.UUID;
+import com.sprint.mission.discodeit.service.basic.BasicChannelService;
+import com.sprint.mission.discodeit.service.basic.BasicMessageService;
+import com.sprint.mission.discodeit.service.basic.BasicUserService;
 
 public class JavaApplication {
-    public static void main(String[] args) {
-
-        jcfUserServiceTest();
-        jcfChannelServiceTest();
-        jcfMessageServiceTest();
-
-        fileUserServiceTest();
-        fileChannelServiceTest();
-        fileMessageServiceTest();
-
-        System.out.printf("\n--- JCFRepository Test ---\n");
-
-        repositoryTest(new JCFUserRepository(), new JCFChannelRepository(), new JCFMessageRepository());
-
-        System.out.printf("\n--- FileRepository Test ---\n");
-
-        repositoryTest(new FileUserRepository(), new FileChannelRepository(), new FileMessageRepository());
+    static User setupUser(UserService userService) {
+        User user = userService.create("woody", "woody@codeit.com", "woody1234");
+        return user;
     }
 
-    private static void jcfUserServiceTest() {
-        UserService userService = new JCFUserService();
-
-        System.out.printf("\n--- JCFUserService Test ---\n");
-
-        User woody = userService.create("woody", "woody@codeit.com", "woody1234");
-
-        System.out.println("생성된 사용자 ID: " + woody.getId());
-
-        User foundUser = userService.find(woody.getId());
-
-        System.out.println("조회된 사용자 이름: " + foundUser.getUsername());
-        System.out.println("UUID 일치: " + woody.getId().equals(foundUser.getId()));
-
-        userService.create("buzz", "buzz@codeit.com", "buzz1234");
-
-        System.out.println("전체 사용자 수: " + userService.findAll().size());
-
-        userService.update(woody.getId(), "woody2", "woody@codeit.com", "newpass");
-
-        System.out.println("수정 후 이름: " + userService.find(woody.getId()).getUsername());
-
-        userService.update(woody.getId(), "woody3", null, null);
-
-        User partiallyUpdated = userService.find(woody.getId());
-
-        System.out.println("부분 수정 후 이름: " + partiallyUpdated.getUsername());
-        System.out.println("부분 수정 후 이메일 유지: " + partiallyUpdated.getEmail());
-
-        userService.delete(woody.getId());
-
-        System.out.println("삭제 후 사용자 수: " + userService.findAll().size());
-
-        try {
-            userService.find(woody.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("삭제 확인: " + e.getMessage());
-        }
-    }
-
-    private static void jcfChannelServiceTest() {
-        ChannelService channelService = new JCFChannelService();
-
-        System.out.printf("\n--- JCFChannelService Test ---\n");
-
-        Channel notice = channelService.create(ChannelType.PUBLIC, "공지", "공지 채널입니다.");
-
-        System.out.println("생성된 채널 ID: " + notice.getId());
-
-        Channel foundChannel = channelService.find(notice.getId());
-
-        System.out.println("조회된 채널 이름: " + foundChannel.getName());
-        System.out.println("채널 타입: " + foundChannel.getType());
-        System.out.println("UUID 일치: " + notice.getId().equals(foundChannel.getId()));
-
-        channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
-
-        System.out.println("전체 채널 수: " + channelService.findAll().size());
-
-        channelService.update(notice.getId(), "장기자랑", "장기자랑 채널입니다.");
-
-        System.out.println("수정 후 채널 이름: " + channelService.find(notice.getId()).getName());
-
-        channelService.update(notice.getId(), null, "설명만 변경합니다.");
-
-        Channel partiallyUpdated = channelService.find(notice.getId());
-
-        System.out.println("부분 수정 후 채널 이름 유지: " + partiallyUpdated.getName());
-        System.out.println("부분 수정 후 설명: " + partiallyUpdated.getDescription());
-
-        channelService.delete(notice.getId());
-
-        System.out.println("삭제 후 채널 수: " + channelService.findAll().size());
-
-        try {
-            channelService.find(notice.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("삭제 확인: " + e.getMessage());
-        }
-    }
-
-    private static void jcfMessageServiceTest() {
-        UserService userService = new JCFUserService();
-        ChannelService channelService = new JCFChannelService();
-        MessageService messageService = new JCFMessageService(userService, channelService);
-
-        System.out.printf("\n--- JCFMessageService Test ---\n");
-
-        User buzz = userService.create("buzz", "buzz@codeit.com", "buzz1234");
-
-        Channel memo = channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
-
-        try {
-            messageService.create("없는 채널에 남기는 메시지", UUID.randomUUID(), buzz.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("채널 존재 검증: " + e.getMessage());
-        }
-
-        Message hello = messageService.create("Rice 투 美츄.", memo.getId(), buzz.getId());
-
-        Message foundMessage = messageService.find(hello.getId());
-
-        System.out.println("조회된 메시지: " + foundMessage.getContent());
-        System.out.println("UUID 일치: " + hello.getId().equals(foundMessage.getId()));
-        System.out.println("채널 ID 일치: " + memo.getId().equals(foundMessage.getChannelId()));
-        System.out.println("작성자 ID 일치: " + buzz.getId().equals(foundMessage.getAuthorId()));
-
-        messageService.create("Nice to meet you.", memo.getId(), buzz.getId());
-
-        System.out.println("전체 메시지 수: " + messageService.findAll().size());
-
-        messageService.update(hello.getId(), "반갑습니다.");
-
-        System.out.println("수정 후 메시지: " + messageService.find(hello.getId()).getContent());
-
-        messageService.delete(hello.getId());
-
-        System.out.println("삭제 후 메시지 수: " + messageService.findAll().size());
-
-        try {
-            messageService.find(hello.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("삭제 확인: " + e.getMessage());
-        }
-    }
-
-    private static void fileUserServiceTest() {
-        UserService userService = new FileUserService();
-
-        System.out.printf("\n--- FileUserService Test ---\n");
-
-        int beforeCount = userService.findAll().size();
-
-        // 1. 등록
-        User woody = userService.create("woody", "woody@codeit.com", "woody1234");
-
-        System.out.println("생성된 사용자 ID: " + woody.getId());
-
-        // 2. 단건 조회
-        User foundUser = userService.find(woody.getId());
-
-        System.out.println("조회된 사용자 이름: " + foundUser.getUsername());
-        System.out.println("UUID 일치: " + woody.getId().equals(foundUser.getId()));
-
-        // 3. 전체 조회
-        System.out.println("등록 전 사용자 수: " + beforeCount);
-        System.out.println("등록 후 사용자 수: " + userService.findAll().size());
-
-        // 4. 수정
-        userService.update(woody.getId(), "woody2", "woody@codeit.com", "newpass");
-
-        // 5. 수정된 데이터 조회
-        System.out.println("수정 후 이름: " + userService.find(woody.getId()).getUsername());
-
-        // 6. 삭제
-        userService.delete(woody.getId());
-
-        System.out.println("삭제 후 사용자 수: " + userService.findAll().size());
-
-        // 7. 삭제 여부 확인
-        try {
-            userService.find(woody.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("삭제 확인: " + e.getMessage());
-        }
-    }
-
-    private static void fileChannelServiceTest() {
-        ChannelService channelService = new FileChannelService();
-
-        System.out.printf("\n--- FileChannelService Test ---\n");
-
-        int beforeCount = channelService.findAll().size();
-
-        // 생성
+    static Channel setupChannel(ChannelService channelService) {
         Channel channel = channelService.create(ChannelType.PUBLIC, "공지", "공지 채널입니다.");
-
-        // 단건 조회
-        Channel foundChannel = channelService.find(channel.getId());
-
-        System.out.println("조회된 채널 이름: " + foundChannel.getName());
-        System.out.println("채널 타입: " + foundChannel.getType());
-        System.out.println("UUID 일치: " + channel.getId().equals(foundChannel.getId()));
-
-        // 전체 조회
-        System.out.println("등록 전 채널 수: " + beforeCount);
-        System.out.println("등록 후 채널 수: " + channelService.findAll().size());
-
-        // 수정
-        channelService.update(channel.getId(), "장기자랑", "장기자랑 채널입니다.");
-
-        System.out.println("수정 후 채널 이름: " + channelService.find(channel.getId()).getName());
-
-        // 삭제
-        channelService.delete(channel.getId());
-
-        System.out.println("삭제 후 채널 수: " + channelService.findAll().size());
-
-        try {
-            channelService.find(channel.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("삭제 확인: " + e.getMessage());
-        }
+        return channel;
     }
 
-    private static void fileMessageServiceTest() {
-        UserService userService = new FileUserService();
-        ChannelService channelService = new FileChannelService();
-        MessageService messageService = new FileMessageService();
-
-        System.out.printf("\n--- FileMessageService Test ---\n");
-
-        // 메시지 테스트에 필요한 사용자와 채널 생성
-        User buzz = userService.create("buzz", "buzz@codeit.com", "buzz1234");
-
-        Channel memo = channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
-
-        int beforeCount = messageService.findAll().size();
-
-        // 생성
-        Message message = messageService.create("Rice 투 美츄.", memo.getId(), buzz.getId());
-
-        // 단건 조회
-        Message foundMessage = messageService.find(message.getId());
-
-        System.out.println("조회된 메시지: " + foundMessage.getContent());
-        System.out.println("UUID 일치: " + message.getId().equals(foundMessage.getId()));
-        System.out.println("채널 ID 일치: " + memo.getId().equals(foundMessage.getChannelId()));
-        System.out.println("작성자 ID 일치: " + buzz.getId().equals(foundMessage.getAuthorId()));
-
-        // 전체 조회
-        System.out.println("등록 전 메시지 수: " + beforeCount);
-        System.out.println("등록 후 메시지 수: " + messageService.findAll().size());
-
-        // 수정
-        messageService.update(message.getId(), "반갑습니다.");
-
-        System.out.println("수정 후 메시지: " + messageService.find(message.getId()).getContent());
-
-        // 삭제
-        messageService.delete(message.getId());
-
-        System.out.println("삭제 후 메시지 수: " + messageService.findAll().size());
-
-        try {
-            messageService.find(message.getId());
-        } catch (IllegalArgumentException e) {
-            System.out.println("삭제 확인: " + e.getMessage());
-        }
-
-        // 테스트용 채널 및 사용자 정리
-        channelService.delete(memo.getId());
-        userService.delete(buzz.getId());
+    static void messageCreateTest(MessageService messageService, Channel channel, User author) {
+        Message message = messageService.create("안녕하세요.", channel.getId(), author.getId());
+        System.out.println("메시지 생성: " + message.getId());
     }
 
-    private static void repositoryTest(UserRepository userRepository, ChannelRepository channelRepository, MessageRepository messageRepository) {
-        // 저장
-        User user = new User("test", "test@codeit.com", "test1234");
-        Channel channel = new Channel(ChannelType.PUBLIC, "테스트", "테스트 채널");
-        Message message = new Message("안녕하세요", channel.getId(), user.getId());
+    public static void main(String[] args) {
+        // 레포지토리 초기화
+        UserRepository userRepository = new FileUserRepository();
+        ChannelRepository channelRepository = new FileChannelRepository();
+        MessageRepository messageRepository = new FileMessageRepository();
 
-        userRepository.save(user);
-        channelRepository.save(channel);
-        messageRepository.save(message);
+        // 서비스 초기화
+        UserService userService = new BasicUserService(userRepository);
+        ChannelService channelService = new BasicChannelService(channelRepository);
+        MessageService messageService = new BasicMessageService(messageRepository, channelRepository, userRepository);
 
-        // 단건 조회
-        System.out.println("User 조회: " + userRepository.findById(user.getId()).isPresent());
-        System.out.println("Channel 조회: " + channelRepository.findById(channel.getId()).isPresent());
-        System.out.println("Message 조회: " + messageRepository.findById(message.getId()).isPresent());
-
-        // 전체 조회
-        System.out.println("전체 사용자 수: " + userRepository.findAll().size());
-        System.out.println("전체 채널 수: " + channelRepository.findAll().size());
-        System.out.println("전체 메시지 수: " + messageRepository.findAll().size());
-
-        // 수정 후 저장
-        user.update("test2", "test@codeit.com", "test1234");
-        channel.update("수정 채널", "수정 설명");
-        message.update("수정 메시지");
-
-        userRepository.save(user);
-        channelRepository.save(channel);
-        messageRepository.save(message);
-
-        System.out.println("수정된 사용자: " + userRepository.findById(user.getId()).orElseThrow().getUsername());
-        System.out.println("수정된 채널: " + channelRepository.findById(channel.getId()).orElseThrow().getName());
-        System.out.println("수정된 메시지: " + messageRepository.findById(message.getId()).orElseThrow().getContent());
-
-        // 존재 여부 확인
-        System.out.println("User 존재: " + userRepository.existsById(user.getId()));
-        System.out.println("Channel 존재: " + channelRepository.existsById(channel.getId()));
-        System.out.println("Message 존재: " + messageRepository.existsById(message.getId()));
-
-        // 삭제
-        messageRepository.deleteById(message.getId());
-        channelRepository.deleteById(channel.getId());
-        userRepository.deleteById(user.getId());
-
-        // 삭제 확인
-        System.out.println("User 삭제 확인: " + !userRepository.existsById(user.getId()));
-        System.out.println("Channel 삭제 확인: " + !channelRepository.existsById(channel.getId()));
-        System.out.println("Message 삭제 확인: " + !messageRepository.existsById(message.getId()));
+        // 셋업
+        User user = setupUser(userService);
+        Channel channel = setupChannel(channelService);
+        // 테스트
+        messageCreateTest(messageService, channel, user);
     }
 }
