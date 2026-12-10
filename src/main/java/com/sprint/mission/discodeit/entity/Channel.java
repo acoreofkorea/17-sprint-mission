@@ -50,7 +50,12 @@ public class Channel implements Serializable {
     public void update(String name, String description) {
 
         this.updatedAt = System.currentTimeMillis();
-        this.name = name;
-        this.description = description;
+
+        if (name != null) {
+            this.name = name;
+        }
+        if (description != null) {
+            this.description = description;
+        }
     }
 }

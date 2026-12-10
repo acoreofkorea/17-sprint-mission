@@ -50,8 +50,15 @@ public class User implements Serializable {
     public void update(String username, String email, String password) {
 
         this.updatedAt = System.currentTimeMillis();
-        this.username = username;
-        this.email = email;
-        this.password = password;
+
+        if (username != null) {
+            this.username = username;
+        }
+        if (email != null) {
+            this.email = email;
+        }
+        if (password != null) {
+            this.password = password;
+        }
     }
 }

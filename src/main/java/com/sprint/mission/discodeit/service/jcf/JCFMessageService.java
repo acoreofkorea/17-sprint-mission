@@ -1,20 +1,29 @@
 package com.sprint.mission.discodeit.service.jcf;
 
 import com.sprint.mission.discodeit.entity.Message;
+import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
+import com.sprint.mission.discodeit.service.UserService;
 
 import java.util.*;
 
 public class JCFMessageService implements MessageService {
 
     private final Map<UUID, Message> data;
+    private final UserService userService;
+    private final ChannelService channelService;
 
-    public JCFMessageService() {
+    public JCFMessageService(UserService userService, ChannelService channelService) {
         this.data = new HashMap<>();
+        this.userService = userService;
+        this.channelService = channelService;
     }
 
     @Override
     public Message create(String content, UUID channelId, UUID authorId) {
+        channelService.find(channelId);
+        userService.find(authorId);
+
         Message message = new Message(content, channelId, authorId);
 
         data.put(message.getId(), message);
@@ -46,9 +55,8 @@ public class JCFMessageService implements MessageService {
 
     @Override
     public void delete(UUID messageId) {
-        if (!data.containsKey(messageId)) {
+        if (data.remove(messageId) == null) {
             throw new IllegalArgumentException("메시지를 찾을 수 없습니다. id=" + messageId);
         }
-        data.remove(messageId);
     }
 }

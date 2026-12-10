@@ -47,9 +47,8 @@ public class JCFChannelService implements ChannelService {
 
     @Override
     public void delete(UUID channelId) {
-        if (!data.containsKey(channelId)) {
+        if (data.remove(channelId) == null) {
             throw new IllegalArgumentException("채널을 찾을 수 없습니다. id=" + channelId);
         }
-        data.remove(channelId);
     }
 }

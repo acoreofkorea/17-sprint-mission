@@ -23,27 +23,56 @@ import com.sprint.mission.discodeit.service.jcf.JCFChannelService;
 import com.sprint.mission.discodeit.service.jcf.JCFMessageService;
 import com.sprint.mission.discodeit.service.jcf.JCFUserService;
 
+import java.util.UUID;
+
 public class JavaApplication {
     public static void main(String[] args) {
 
+        jcfUserServiceTest();
+        jcfChannelServiceTest();
+        jcfMessageServiceTest();
+
+        fileUserServiceTest();
+        fileChannelServiceTest();
+        fileMessageServiceTest();
+
+        System.out.printf("\n--- JCFRepository Test ---\n");
+
+        repositoryTest(new JCFUserRepository(), new JCFChannelRepository(), new JCFMessageRepository());
+
+        System.out.printf("\n--- FileRepository Test ---\n");
+
+        repositoryTest(new FileUserRepository(), new FileChannelRepository(), new FileMessageRepository());
+    }
+
+    private static void jcfUserServiceTest() {
         UserService userService = new JCFUserService();
+
+        System.out.printf("\n--- JCFUserService Test ---\n");
 
         User woody = userService.create("woody", "woody@codeit.com", "woody1234");
 
+        System.out.println("생성된 사용자 ID: " + woody.getId());
+
         User foundUser = userService.find(woody.getId());
 
-        System.out.println(foundUser.getId());
-        System.out.println(foundUser.getUsername());
-        System.out.println(foundUser.getEmail());
-        System.out.println(woody.getId().equals(foundUser.getId()));
+        System.out.println("조회된 사용자 이름: " + foundUser.getUsername());
+        System.out.println("UUID 일치: " + woody.getId().equals(foundUser.getId()));
 
-        User buzz = userService.create("buzz", "buzz@codeit.com", "buzz1234");
+        userService.create("buzz", "buzz@codeit.com", "buzz1234");
 
         System.out.println("전체 사용자 수: " + userService.findAll().size());
 
         userService.update(woody.getId(), "woody2", "woody@codeit.com", "newpass");
 
         System.out.println("수정 후 이름: " + userService.find(woody.getId()).getUsername());
+
+        userService.update(woody.getId(), "woody3", null, null);
+
+        User partiallyUpdated = userService.find(woody.getId());
+
+        System.out.println("부분 수정 후 이름: " + partiallyUpdated.getUsername());
+        System.out.println("부분 수정 후 이메일 유지: " + partiallyUpdated.getEmail());
 
         userService.delete(woody.getId());
 
@@ -54,26 +83,37 @@ public class JavaApplication {
         } catch (IllegalArgumentException e) {
             System.out.println("삭제 확인: " + e.getMessage());
         }
+    }
 
+    private static void jcfChannelServiceTest() {
         ChannelService channelService = new JCFChannelService();
+
+        System.out.printf("\n--- JCFChannelService Test ---\n");
 
         Channel notice = channelService.create(ChannelType.PUBLIC, "공지", "공지 채널입니다.");
 
-        Channel memo = channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
+        System.out.println("생성된 채널 ID: " + notice.getId());
 
         Channel foundChannel = channelService.find(notice.getId());
 
-        System.out.println(foundChannel.getId());
-        System.out.println(foundChannel.getName());
-        System.out.println(foundChannel.getDescription());
+        System.out.println("조회된 채널 이름: " + foundChannel.getName());
+        System.out.println("채널 타입: " + foundChannel.getType());
+        System.out.println("UUID 일치: " + notice.getId().equals(foundChannel.getId()));
 
-        channelService.create(ChannelType.PUBLIC, "자기소개", "자기소개 채널입니다.");
+        channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
 
         System.out.println("전체 채널 수: " + channelService.findAll().size());
 
         channelService.update(notice.getId(), "장기자랑", "장기자랑 채널입니다.");
 
-        System.out.println("수정 후 채널: " + channelService.find(notice.getId()).getName());
+        System.out.println("수정 후 채널 이름: " + channelService.find(notice.getId()).getName());
+
+        channelService.update(notice.getId(), null, "설명만 변경합니다.");
+
+        Channel partiallyUpdated = channelService.find(notice.getId());
+
+        System.out.println("부분 수정 후 채널 이름 유지: " + partiallyUpdated.getName());
+        System.out.println("부분 수정 후 설명: " + partiallyUpdated.getDescription());
 
         channelService.delete(notice.getId());
 
@@ -84,18 +124,33 @@ public class JavaApplication {
         } catch (IllegalArgumentException e) {
             System.out.println("삭제 확인: " + e.getMessage());
         }
+    }
 
-        MessageService messageService = new JCFMessageService();
+    private static void jcfMessageServiceTest() {
+        UserService userService = new JCFUserService();
+        ChannelService channelService = new JCFChannelService();
+        MessageService messageService = new JCFMessageService(userService, channelService);
+
+        System.out.printf("\n--- JCFMessageService Test ---\n");
+
+        User buzz = userService.create("buzz", "buzz@codeit.com", "buzz1234");
+
+        Channel memo = channelService.create(ChannelType.PRIVATE, "메모", "비공개 채널입니다.");
+
+        try {
+            messageService.create("없는 채널에 남기는 메시지", UUID.randomUUID(), buzz.getId());
+        } catch (IllegalArgumentException e) {
+            System.out.println("채널 존재 검증: " + e.getMessage());
+        }
 
         Message hello = messageService.create("Rice 투 美츄.", memo.getId(), buzz.getId());
 
         Message foundMessage = messageService.find(hello.getId());
 
-        System.out.println(foundMessage.getId());
-        System.out.println(foundMessage.getContent());
-        System.out.println(hello.getId().equals(foundMessage.getId()));
-        System.out.println(memo.getId().equals(foundMessage.getChannelId()));
-        System.out.println(buzz.getId().equals(foundMessage.getAuthorId()));
+        System.out.println("조회된 메시지: " + foundMessage.getContent());
+        System.out.println("UUID 일치: " + hello.getId().equals(foundMessage.getId()));
+        System.out.println("채널 ID 일치: " + memo.getId().equals(foundMessage.getChannelId()));
+        System.out.println("작성자 ID 일치: " + buzz.getId().equals(foundMessage.getAuthorId()));
 
         messageService.create("Nice to meet you.", memo.getId(), buzz.getId());
 
@@ -114,18 +169,6 @@ public class JavaApplication {
         } catch (IllegalArgumentException e) {
             System.out.println("삭제 확인: " + e.getMessage());
         }
-
-        fileUserServiceTest();
-        fileChannelServiceTest();
-        fileMessageServiceTest();
-
-        System.out.printf("\n--- JCFRepository Test ---\n");
-
-        repositoryTest(new JCFUserRepository(), new JCFChannelRepository(), new JCFMessageRepository());
-
-        System.out.printf("\n--- FileRepository Test ---\n");
-
-        repositoryTest(new FileUserRepository(), new FileChannelRepository(), new FileMessageRepository());
     }
 
     private static void fileUserServiceTest() {

@@ -50,6 +50,9 @@ public class Message implements Serializable {
     public void update(String content) {
 
         this.updatedAt = System.currentTimeMillis();
-        this.content = content;
+
+        if (content != null) {
+            this.content = content;
+        }
     }
 }

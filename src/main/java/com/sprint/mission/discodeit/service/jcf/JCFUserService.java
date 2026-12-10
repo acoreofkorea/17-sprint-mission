@@ -46,9 +46,8 @@ public class JCFUserService implements UserService {
 
     @Override
     public void delete(UUID userId) {
-        if (!data.containsKey(userId)) {
+        if (data.remove(userId) == null) {
             throw new IllegalArgumentException("사용자를 찾을 수 없습니다. id=" + userId);
         }
-        data.remove(userId);
     }
 }
