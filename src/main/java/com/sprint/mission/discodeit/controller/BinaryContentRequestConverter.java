@@ -4,6 +4,8 @@ import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public final class BinaryContentRequestConverter {
@@ -23,5 +25,21 @@ public final class BinaryContentRequestConverter {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static List<BinaryContentCreateRequest> toRequests(List<MultipartFile> files) {
+
+        List<BinaryContentCreateRequest> requests = new ArrayList<>();
+
+        if (files == null) {
+            return requests;
+        }
+
+        for (MultipartFile file : files) {
+
+            toRequest(file).ifPresent(requests::add);
+        }
+
+        return requests;
     }
 }
